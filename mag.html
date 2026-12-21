@@ -1,0 +1,13 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href=lab.css><title>포인터 실험</title><section>
+<div id="pad"><span id="dot">MOVE</span><svg><line stroke="#ff9176" stroke-width="2" x1="50%" y1="50%" x2="50%" y2="50%"/><circle r="5" fill="#ff9176" cx="50%" cy="50%"/></svg></div>
+<output id="info">점선 안에서 포인터를 움직여 보세요.</output>
+<aside>
+<label>강도 <b></b><input id="power" type=range min="-1" max="1" step=".05" value=".45"></label>
+<label>감지 폭 px <b></b><input id="size" type=range min="140" max="500" value="360"></label>
+<label>지속 시간 s <b></b><input id="duration" type=range min=".05" max="1.5" step=".05" value=".4"></label>
+<label>보간 계수 <b></b><input id="alpha" type=range min=".01" max="1" step=".01" value=".12"></label>
+<select aria-label="방법" id="method"><option>즉시</option><option>CSS</option><option selected>lerp</option><option>GSAP</option></select>
+<select aria-label="가속도" id="ease"><option>ease-out</option><option>linear</option><option>ease-in</option></select></aside>
+<p>지속 시간과 easing은 CSS·GSAP에, 보간 계수는 lerp에 적용됩니다.</p>
+<output id="events"></output><p>↓ 조금 내려서 pageY와 clientY를 비교하세요.</p></section><div style="height:135px"></div>
+<script src="mag.js"></script></html>

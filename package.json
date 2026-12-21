@@ -1,0 +1,12 @@
+{
+  "name": "motion-notes-daily",
+  "private": true,
+  "scripts": {
+    "test": "node --test daily/test.mjs",
+    "start": "node daily/serve.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "5.12.1",
+    "yaml": "2.9.1"
+  }
+}

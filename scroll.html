@@ -1,0 +1,19 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>세로에서 가로로</title><link rel=stylesheet href=lab.css><body>
+<header><output></output><progress max="1" value="0"></progress></header>
+<div style="height:100px"></div>
+<main><div id="window"><div id="track">
+<article><strong>01. Origin</strong>출발</article>
+<article><strong>02. Orbit</strong>진입</article>
+<article><strong>03. Shift</strong>교차</article>
+<article><strong>04. Land</strong>도착</article>
+</div></div></main>
+<footer>이 화면 안에서 세로로 스크롤하세요 ↕</footer>
+<script>
+const files=Number(location.search.slice(1))>=9?['vendor/gsap.min.js','vendor/ScrollTrigger.min.js','scroll.js']:['scroll.js']
+for(const file of files){
+  const lib=document.createElement('script')
+  lib.async=false
+  lib.src=file
+  document.body.append(lib)
+}
+</script></body></html>

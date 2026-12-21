@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"dev":"vite","build":"vite build"},"dependencies":{"react":"^19","react-dom":"^19","classnames":"^2","gsap":"^3.13","@gsap/react":"^2","vite":"^7","@reactivecss/core":"0.10.0"}}

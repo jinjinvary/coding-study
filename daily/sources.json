@@ -1,0 +1,112 @@
+[
+  {
+    "repo": "facebook/react",
+    "name": "React",
+    "category": "Release"
+  },
+  {
+    "repo": "microsoft/TypeScript",
+    "name": "TypeScript",
+    "category": "Release"
+  },
+  {
+    "repo": "vitejs/vite",
+    "name": "Vite",
+    "category": "Release"
+  },
+  {
+    "repo": "vercel/next.js",
+    "name": "Next.js",
+    "category": "Release"
+  },
+  {
+    "repo": "nodejs/node",
+    "name": "Node.js",
+    "category": "Release"
+  },
+  {
+    "repo": "greensock/GSAP",
+    "name": "GSAP",
+    "category": "Motion"
+  },
+  {
+    "repo": "motiondivision/motion",
+    "name": "Motion",
+    "category": "Motion"
+  },
+  {
+    "repo": "mrdoob/three.js",
+    "name": "Three.js",
+    "category": "Motion"
+  },
+  {
+    "repo": "openai/codex",
+    "name": "Codex",
+    "category": "AI & Tools"
+  },
+  {
+    "repo": "vuejs/core",
+    "name": "Vue",
+    "category": "Libraries"
+  },
+  {
+    "repo": "sveltejs/svelte",
+    "name": "Svelte",
+    "category": "Libraries"
+  },
+  {
+    "repo": "TanStack/query",
+    "name": "TanStack Query",
+    "category": "Libraries"
+  },
+  {
+    "name": "Codrops",
+    "url": "https://tympanus.net/codrops/feed/",
+    "category": "Inspiration"
+  },
+  {
+    "name": "Smashing Magazine",
+    "url": "https://www.smashingmagazine.com/feed/",
+    "category": "Design"
+  },
+  {
+    "name": "web.dev",
+    "url": "https://web.dev/feed.xml",
+    "category": "Trends"
+  },
+  {
+    "name": "CSS-Tricks",
+    "url": "https://css-tricks.com/feed/",
+    "category": "CSS"
+  },
+  {
+    "name": "MDN",
+    "url": "https://developer.mozilla.org/en-US/blog/rss.xml",
+    "category": "Trends"
+  },
+  {
+    "name": "React Blog",
+    "url": "https://react.dev/rss.xml",
+    "category": "Release"
+  },
+  {
+    "name": "TypeScript Blog",
+    "url": "https://devblogs.microsoft.com/typescript/feed/",
+    "category": "Release"
+  },
+  {
+    "name": "GitHub Blog",
+    "url": "https://github.blog/category/engineering/feed/",
+    "category": "Trends"
+  },
+  {
+    "name": "Stack Overflow",
+    "url": "https://stackoverflow.blog/feed/",
+    "category": "Career"
+  },
+  {
+    "name": "Vite Blog",
+    "url": "https://vite.dev/blog.rss",
+    "category": "Release"
+  }
+]

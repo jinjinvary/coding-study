@@ -1,0 +1,10 @@
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시선 연구실</title><style>body{background:#181420;color:ivory;font:16px system-ui;margin:5vw}article{position:fixed;left:50%;top:55%;translate:-50% -50%;width:160px;height:160px;background:ivory;border-radius:50%;display:grid;place-items:center}i{display:block;background:#0dbfa8;width:78px;height:78px;border-radius:50%;box-shadow:inset 0 0 0 22px #312541}output{white-space:pre;font:14px monospace}section{display:flex;justify-content:space-around;margin-top:18vh}section i{width:7vw;height:7vw;box-shadow:none}@media(prefers-reduced-motion:reduce){i{transition:none!important}}</style><h2>06 · 클릭 파동</h2>클릭 순간의 거리로 각 점의 대기 시간을 결정한다.<br><output></output><section><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></section><script>
+// 포인터 추적과 별개로 클릭 위치를 한 번만 읽는다.
+document.onclick=e=>{
+  for(const p of document.querySelectorAll('i')){
+    const r=p.getBoundingClientRect()
+    const d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
+    p.animate([{scale:'1'},{scale:'0.1'},{scale:'1'}],{duration:520,delay:d/1.7})
+  }
+}
+</script>

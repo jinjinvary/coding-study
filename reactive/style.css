@@ -1,0 +1,84 @@
+body{margin:0;background:#190f1a;color:#fff;font:16px system-ui}
+.wall{position:relative;height:100svh;overflow:hidden;background:radial-gradient(#840f22 1px,transparent 2px) 0 0/7px 7px,#de2838;touch-action:pan-y}
+.eye{position:absolute;width:min(13vw,11vh);aspect-ratio:1;translate:-50% -50%;display:grid;place-items:center}
+.lid{width:93%;height:93%;border-radius:85% 8%;rotate:45deg;background:ivory;overflow:hidden;box-shadow:0 0 0 3px #211321,inset 0 0 10px #693742;display:grid;place-items:center}
+.orbit{width:63%;height:63%;rotate:-45deg}
+.iris,.ball{width:100%;height:100%;display:grid;place-items:center;border-radius:50%}
+.ball{background:repeating-conic-gradient(#0003 0deg 3deg,transparent 4deg 10deg),var(--ink,#51b4ba);box-shadow:inset 0 0 0 2px #201428}
+.ball:after{content:"";width:52%;height:52%;border-radius:50%;background:radial-gradient(circle at 32% 27%,white 12%,#100e19 15%)}
+nav{position:absolute;bottom:3%;left:50%;translate:-50%;display:flex;padding:6px;background:#210f1bee;border-radius:36px;white-space:nowrap}
+button{border:0;background:none;color:white;padding:10px;border-radius:28px;cursor:pointer}
+button[aria-pressed=true]{background:ivory;color:#241826}
+@keyframes blink{50%{transform:scaleY(.05)}}
+@keyframes dilate{45%{transform:scale(1.52)}}
+@keyframes roll{40%,60%{transform:translateY(-65%)}}
+@media(prefers-reduced-motion:reduce){.lid,.ball,.iris{animation:none!important;transition:none!important;transform:none!important;translate:none!important}}
+@property --par { syntax:"<number>"; inherits:true; initial-value:0 }
+@layer reactive {
+  .wall { --hot:state(0); --mx:mouse(x); --my:mouse(y); }
+  .wall:on(pointerenter|pointerdown){ --hot:set(1); }
+  .wall:on(pointerleave|pointercancel){ --hot:set(0); }
+  body { --fx:state(0); --n:state(0); --pal:state(0); --clx:state(0px); --cly:state(0px); }
+  body .wall:on(click){
+    --clx:set(event(client-x)); --cly:set(event(client-y)); --n:set(var(--n) + 1);
+  }
+  body:when(--fx == 0) .wall:on(click){
+    --pal:set((var(--pal) + 1) * clamp(0, 5 - var(--pal), 1));
+  }
+  .m0:on(click){ --fx:set(0); --n:set(0); }
+  body:when(--fx == 0) .m0{background:ivory!important;color:black!important}
+  .m1:on(click){ --fx:set(1); --n:set(0); }
+  body:when(--fx == 1) .m1{background:ivory!important;color:black!important}
+  .m2:on(click){ --fx:set(2); --n:set(0); }
+  body:when(--fx == 2) .m2{background:ivory!important;color:black!important}
+  .m3:on(click){ --fx:set(3); --n:set(0); }
+  body:when(--fx == 3) .m3{background:ivory!important;color:black!important}
+}
+.wall { --par:calc(sign(var(--n)) * (1 + mod(var(--n) - 1, 2))); }
+.eye {
+  /* 현재 화면에서의 중심은 HTML의 백분율을 뷰포트 단위로 표현한다. */
+  --dx:calc(var(--mx) - var(--cx));
+  --dy:calc(var(--my) - var(--cy));
+  --reach:max(hypot(var(--dx),var(--dy)),25vmin);
+  --dl:calc(hypot(var(--cx) - var(--clx),var(--cy) - var(--cly)) / 1.7px * 1ms);
+}
+.iris {
+  translate:calc(var(--hot) * var(--dx) / var(--reach) * 27%) calc(var(--hot) * var(--dy) / var(--reach) * 27%);
+}
+.ball { --ink:hsl(calc(185 + var(--pal) * 60) 60% 55%);transition:background-color 520ms ease var(--dl); }
+
+/* 이름을 교대로 바꿔 같은 모션을 다시 시작한다. */
+@keyframes blink1{50%{transform:scaleY(.05)}}
+@container style(--fx: 1) and style(--par: 1){
+  .lid{animation:blink1 520ms ease-in-out var(--dl)}
+}
+
+/* 이름을 교대로 바꿔 같은 모션을 다시 시작한다. */
+@keyframes blink2{50%{transform:scaleY(.05)}}
+@container style(--fx: 1) and style(--par: 2){
+  .lid{animation:blink2 520ms ease-in-out var(--dl)}
+}
+
+/* 이름을 교대로 바꿔 같은 모션을 다시 시작한다. */
+@keyframes dilate1{50%{transform:scale(1.52)}}
+@container style(--fx: 2) and style(--par: 1){
+  .ball{animation:dilate1 1500ms ease-in-out var(--dl)}
+}
+
+/* 이름을 교대로 바꿔 같은 모션을 다시 시작한다. */
+@keyframes dilate2{50%{transform:scale(1.52)}}
+@container style(--fx: 2) and style(--par: 2){
+  .ball{animation:dilate2 1500ms ease-in-out var(--dl)}
+}
+
+/* 이름을 교대로 바꿔 같은 모션을 다시 시작한다. */
+@keyframes roll1{50%{transform:translateY(-65%)}}
+@container style(--fx: 3) and style(--par: 1){
+  .ball{animation:roll1 1600ms ease-in-out var(--dl)}
+}
+
+/* 이름을 교대로 바꿔 같은 모션을 다시 시작한다. */
+@keyframes roll2{50%{transform:translateY(-65%)}}
+@container style(--fx: 3) and style(--par: 2){
+  .ball{animation:roll2 1600ms ease-in-out var(--dl)}
+}

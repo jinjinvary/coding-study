@@ -1,0 +1,19 @@
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시선 연구실</title><style>body{margin:0;background:#211929;color:white;font:22px system-ui}main{height:250vh}section{position:sticky;top:0;height:100vh;display:grid;place-content:center;gap:20px}div{width:75vw;background:#493a50}i{display:block;height:15px;background:#56dcca;transform:scaleX(0);transform-origin:left}b{color:#ff8563}</style>
+<main><section>직접 계산 <output>0%</output><div><i></i></div>ScrollTrigger<div><i style="background:coral"></i></div>아래로 스크롤하세요</section></main>
+<script src="../vendor/gsap.min.js"></script><script src="../vendor/ScrollTrigger.min.js"></script><script>
+const [first,second]=document.querySelectorAll('i')
+function update(){
+  // 문서가 한 화면보다 짧아도 분모가 0이 되지 않게 한다.
+  const root=document.scrollingElement
+  const p=Math.min(1,Math.max(0,scrollY/Math.max(1,root.scrollHeight-root.clientHeight)))
+  first.style.transform='scaleX('+p+')'
+  document.querySelector('output').value=(100*p).toFixed(1)+'%'
+}
+addEventListener('scroll',update)
+addEventListener('resize',update)
+update()
+gsap.registerPlugin(ScrollTrigger)
+gsap.fromTo(second,{scaleX:0},{scaleX:1,ease:'none',scrollTrigger:{
+  trigger:'main',start:'top top',end:'bottom bottom',scrub:true
+}})
+</script>

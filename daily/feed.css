@@ -1,0 +1,27 @@
+.daily-page{grid-template-columns:188px minmax(0,850px)}
+.daily-page h1{margin-bottom:4px}
+.daily-meta,.daily-time{color:var(--muted);font-size:13px}
+.daily-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.daily-controls select{max-width:100%}
+.daily-tag{font:700 12px/1.5 Consolas,monospace;color:var(--accent);background:var(--soft);padding:4px 9px;border-radius:6px;display:inline-block}
+.daily-news h3{margin:10px 0 5px}
+.daily-news h3 a{color:var(--ink);text-decoration:none}
+.daily-news h3 a:hover{text-decoration:underline}
+.daily-news p{margin:10px 0;font-size:15px}
+.daily-news .daily-reason{border-left:3px solid var(--accent);padding-left:14px;color:var(--muted);margin:16px 0}
+.daily-news .daily-reason b{color:var(--accent)}
+.daily-news .row{font-size:14px}
+.daily-news[ data-read="yes" ] h3 a{color:var(--muted)}
+.daily-mini{border-block:1px solid var(--line);margin:12px 0 30px;padding:14px 0}
+.daily-mini h2{font-size:19px;margin:0}
+.daily-mini>a{display:grid;grid-template-columns:108px 1fr auto;align-items:center;gap:10px;padding:8px 0;color:inherit;text-decoration:none;font-size:15px}
+.daily-mini>a:hover{color:var(--accent)}
+.daily-mini .daily-tag{justify-self:start}
+.daily-mini>.row{margin-bottom:6px;font-size:14px}
+.daily-news{scroll-margin-top:12px}
+.daily-note{font-size:14px;margin:12px 0;line-height:1.65}
+.daily-filters{display:flex;flex-wrap:wrap;gap:6px}
+.daily-filters button{font-size:13px;padding:4px 9px}
+.daily-alert{color:var(--accent);font-weight:bold}
+@media(max-width:760px){header>div{gap:7px;font-size:12px}.daily-mini>a{grid-template-columns:88px 1fr;font-size:14px}.daily-mini>a .daily-time{display:none}.daily-page{display:block}.daily-filters{gap:5px}.daily-filters button{font-size:12px}.daily-controls{gap:6px}.daily-news h3{font-size:18px}.daily-news .row{gap:6px}.daily-news button{font-size:13px}.daily-page h1{font-size:32px}}
+@media(max-width:520px){header>div{height:auto;min-height:64px;flex-wrap:wrap;padding:9px 12px;gap:7px 12px}.brand{font-size:15px}.brand i{display:none}header a{white-space:nowrap}header #theme{font-size:11px;padding:4px}.daily-controls select{font-size:13px}}

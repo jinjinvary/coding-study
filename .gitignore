@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.vite/
+.env*
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.pem
+*.key
+*.pfx
+*.zip
+__pycache__/
+daily/pending.json
+daily/editor.json

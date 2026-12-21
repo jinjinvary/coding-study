@@ -1,0 +1,28 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>수치 실험</title><link rel=stylesheet href=lab.css><section>
+<label>입력 x · 기준 폭 400<input type=range min=-100 max=500 value=300></label>
+<label>출력 한도 ±px<input type=range min=10 max=120 value=80></label>
+<label>보간 계수<input type=range min=.01 max=1 step=.01 value=.08></label>
+<div id=rail><b></b><i></i></div><output></output><p>주황 선은 목표, 초록 점은 현재 값입니다. 입력을 400 이상으로 올려 보세요.</p></section>
+<script>
+const inputs=document.querySelectorAll('input')
+let current=0,id
+function run(){
+  cancelAnimationFrame(id)
+  const [x,m,a]=Array.from(inputs,i=>+i.value)
+  const u=x/400, p=Math.min(1,Math.max(0,u)), s=p*2-1,goal=m*s
+  document.querySelector('b').style.left=(50+goal/2.4)+'%'
+  function tick(){
+    current+=(goal-current)*a
+    if(Math.abs(goal-current)>.01)id=requestAnimationFrame(tick)
+    else current=goal
+    document.querySelector('i').style.left=(50+current/2.4)+'%'
+    document.querySelector('output').textContent=[
+      x+' / 400 = '+u.toFixed(3)+' → clamp = '+p.toFixed(3),
+      '2 × '+p.toFixed(3)+' − 1 = '+s.toFixed(3),
+      '목표 = '+s.toFixed(3)+' × '+m+' = '+goal.toFixed(2)+' px',
+      '현재 += (목표 − 현재) × '+a+' → '+current.toFixed(2)+' px'].join('\n')
+  }
+  tick()
+}
+document.oninput=run;run()
+</script></html>

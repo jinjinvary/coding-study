@@ -1,0 +1,46 @@
+# 모션 노트 · 좌표로 배우는 웹 인터랙션
+
+압축을 풀고 index.html을 최신 Chrome 또는 Edge에서 연다. 교재와 React 미리보기 모두 로컬 파일을 사용한다. file 주소에서는 브라우저에 따라 저장과 클립보드 권한이 다르므로 일정한 HTTP 주소를 권장한다. Node가 있다면 이 폴더에서 npx serve . 실행 후 표시되는 주소로 접속한다. GitHub Pages에는 이 폴더의 내용을 정적 루트로 배치한다. node_modules, dist는 올리지 않는다. 외부 배포는 진행하지 않았다.
+
+## 학습 순서
+1. 홈의 정규화 실험에서 입력을 400 이상으로 올린 뒤, 계수를 0.02로 낮춰 목표와 현재 위치를 비교한다.
+2. index.html#1 에서 눈의 시선과 클릭 지연을 구분한다. docs와 exercises에는 기존 상세 해설과 문제가 있다. 이전 자료의 경로 react는 이번 패키지에서 react-examples로 바뀌었다.
+3. index.html#2 에서 점선 안을 움직이고 프레임 안을 조금 내린 뒤 pageY와 clientY를 비교한다. 이때 프레임에 포인터를 놓고 휠을 사용한다. 앞 단계에서는 관찰을 위해 일부 동작을 보류한다. 8단계부터 복귀하고 9~11단계는 보간 방법을 비교한다.
+4. index.html#3 에서 안쪽 화면만 스크롤한다. 1~4단계는 고정 이전이라 장면이 사라져도 정상이다. 5~8은 직접 계산, 9는 부모 ScrollTrigger, 10은 자식까지 적용한다. 11은 React, 12는 창 크기 변화 실험이다. 별도 창으로 열면 크기 조정이 편하다.
+5. 각 장 마지막의 문제를 먼저 풀고 정답을 펼친다. 학습 완료는 장별 수동 체크다. 테마와 진도는 같은 브라우저 및 출처의 localStorage에 저장한다.
+
+## 파일 안내
+- index.html, book.css, book.js, lessons.js는 해시 주소로 이동하는 정적 교재다. sources.js는 파일 열기로도 코드를 읽게 만든 표시용 사본이다. 실습 소스를 수정할 때 탭의 사본도 갱신한다.
+- examples, vanilla, reactive, gsap은 첫 장의 실습이다. reactive의 HTML 안 style이 실행본이다.
+- mag.html?10과 mag.js는 자석 버튼 실험이다. ?11은 GSAP 모드다. scroll.html?8과 scroll.js는 직접 계산, ?10은 containerAnimation이다. ? 뒤에 단계 번호를 넣는다. math.html은 독립 수치 실험이다. 공통 스타일은 lab.css에 있다.
+- 코드 탭은 학습용 구현이다. JS 및 GSAP을 비교하기 위해 분기 일부를 발췌했다. 실제 실행은 해당 HTML과 연결된 파일을 기준으로 한다. React는 CSS Modules와 함께 실행한다.
+- preview는 설치 없이 열 수 있는 React 번들이다. react-examples는 편집 가능한 Vite 프로젝트다. Node 22.12 이상 권장.
+
+~~~sh
+cd react-examples
+npm ci
+npm run dev
+~~~
+
+표시된 서버 주소 뒤에 /?1, /?2, /?3을 붙여 장을 고른다. npm run build -- --base=./ 로 Vite 빌드를 확인한다. preview를 갱신하려면 react-examples에서 다음을 실행한다.
+
+~~~sh
+npx esbuild main.jsx --bundle --minify --outfile=../preview/app.js
+~~~
+
+## 출처와 사용 조건
+- [Paul · The Watching Wall](https://codepen.io/editor/Maseone/pen/01a2030d-1c3d-7e52-b9f3-72616213c0c5)
+- [GreenSock · Magnetic Button](https://codepen.io/GreenSock/pen/yLOmYgV)
+- [GreenSock · Horizontal Timeline](https://codepen.io/GreenSock/pen/oNyGxwJ)
+- [CodePen 공개 Pen 라이선스 안내](https://blog.codepen.io/documentation/licensing/)는 공개 Pen 코드에 MIT를 적용한다. 개별 다운로드의 저작권 고지는 별도로 대조하지 않았다. 교재는 새로 작성한 예제를 제공하며 외부 이미지·폰트는 재배포하지 않는다. 외부 패키지에는 각각 해당 사용 조건이 적용된다.
+- [Reactive CSS 0.10.0](https://www.npmjs.com/package/@reactivecss/core/v/0.10.0)은 MIT이며 vendor 안에 고지가 있다. [GSAP 및 ScrollTrigger 3.15.1](https://gsap.com/standard-license/)과 @gsap/react는 GSAP 조건을 따른다. 원본 2장의 3.5.1과 3장의 베타 링크를 학습본에서 공통 버전으로 교체했다.
+- 버튼은 실제 링크 동작 없이 이동을 시연한다. 타임라인은 원본의 연혁 이미지 대신 구별하기 쉬운 네 패널을 쓴다. 원본 3장의 별도 연결 Pen 내부 버전은 확인되지 않았다. ScrollToPlugin은 원본에서 등록하지만 학습용 구현에는 필요하지 않다.
+
+## 확인 결과와 남은 범위
+- 세 Pen의 원본 소스와 미리보기 구조를 확인했다. 첫 장의 iframe 클릭은 도구 제약이 있어 코드 분석에 근거했다. 두 추가 Pen의 렌더링 내용과 설정을 확인했으며 원본 모션 전체를 프레임 단위로 비교하지 않았다.
+- React Vite 빌드 성공. 별도 React 번들 세 화면이 열렸고 Timeline에서 세로 스크롤 후 첫 패널이 왼쪽으로 움직였다. 반복 마운트 메모리 측정은 하지 않았다.
+- 개발 서버에서 두 추가 장의 비React 단계 URL을 순회했다. 중심 (632.4,143)에 포인터 (700,108), 강도 0.45일 때 목표 (30.4,−15.8)px을 확인했다. 정적 서버에서 GSAP 버튼 이동도 확인했다.
+- 정적 서버에서 scrollY 720, 시작 100, 끝 3894일 때 두 스크롤 구현 모두 16.3%, x −620px을 표시했다. 각 실습은 독립 문서에서 실행하며 overscroll-behavior로 스크롤 전파를 제한한다. 모든 기기에서 전파를 계측하지 않았다.
+- 개발 서버에서 복사 완료 표시와 새로고침 뒤 체크 유지를 확인하고 테스트 체크를 해제했다. 390×844 브라우저에서 홈과 세 장의 문서 폭이 화면 이내였다. 실제 터치 기기는 미검증이다.
+- 실습에서 홈으로 이동할 때 출처가 표시되지 않은 MutationObserver.observe 오류가 기록됐다. 버튼과 스크롤 단독 테스트에서는 나타나지 않았다. 초기화 스크립트를 defer로 바꾼 뒤 홈과 수치 실험은 표시됐으나 전체 단계 버튼 재검사가 시간 초과되어 오류 해소를 확정하지 못했다. 로컬 파일과 GitHub Pages 전체 회귀 검증은 남았다.
+- 향후 실제 터치 기기에서 화면 회전과 동작 줄이기 전환을 점검하고 프레임별 성능을 측정할 수 있다. 모션 감소 설정에서는 완성본의 시선 이동이나 추가 패럴랙스가 생략될 수 있다. 수치 교육용 움직임과 기본 가로 탐색은 유지한다.
