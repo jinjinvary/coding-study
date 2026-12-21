@@ -42,16 +42,20 @@ jobs:
         if: steps.news.outputs.ready == 'yes'
         uses: actions/cache@v4
         with:
-          path: ~/.cache/huggingface/hub
-          key: opus-ko-ae8606b7-v1
+          path: ~/.cache/daily
+          key: daily-qwen-3605803b-v1
       - name: 한국어 발행본 작성
         if: steps.news.outputs.ready == 'yes'
         env:
           VERIFY: ${{ inputs.verify }}
-          HF_HUB_DISABLE_XET: '1'
         run: |
-          pip install -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q transformers==4.57.3 sentencepiece==0.2.1 sacremoses==0.1.1
+          pip install -q https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.19/llama_cpp_python-0.3.19-cp311-cp311-linux_x86_64.whl
+          mkdir -p ~/.cache/daily
+          model=~/.cache/daily/model.gguf
+          if [ ! -f "$model" ]; then
+            curl -fLsS --retry 2 https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf -o "$model"
+          fi
+          echo "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597  $model" | sha256sum -c
           node daily/collect.mjs --finish
           node --test daily/test.mjs
       - name: 뉴스 파일만 커밋

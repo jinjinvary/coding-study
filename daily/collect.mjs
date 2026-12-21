@@ -103,7 +103,7 @@ export async function main(){
   catch(e){errors.push(s.name);console.warn('::warning::'+s.name+' '+e.message)}
  }))
  const fresh=rows.filter(a=>now-Date.parse(a.published)<72*3600000)
- candidates=verify?choose(rows,[],2):choose(fresh.filter(a=>!today.some(t=>t.source===a.source)),db.items,Math.max(0,8-today.length))
+ candidates=verify?choose(rows,[],4):choose(fresh.filter(a=>!today.some(t=>t.source===a.source)),db.items,Math.max(0,8-today.length))
  console.log({date,candidates:candidates.length,errors})
  if(process.argv.includes('--inspect')){
   fs.writeFileSync('../candidates.json',JSON.stringify(rows,null,2));return
@@ -120,6 +120,7 @@ export async function main(){
  const pending=candidates.filter(a=>!curated[a.url])
  if(pending.length&&!process.argv.includes('--manual')){
   const result=spawnSync('python',['daily/translate.py'],{input:JSON.stringify(pending),encoding:'utf8',timeout:600000,env:{...process.env,GITHUB_TOKEN:'',PYTHONUTF8:'1'}})
+  if(result.stderr)console.warn(result.stderr.slice(-450))
   if(result.status!==0)throw Error(result.stderr?.slice(-1200)||'번역 실패')
   Object.assign(curated,JSON.parse(result.stdout))
  }
