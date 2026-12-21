@@ -117,8 +117,8 @@ export async function main(){
  }
  }
  const curated={}
- const pending=candidates.filter(a=>!curated[a.url])
- if(pending.length&&!process.argv.includes('--manual')){
+ const pending=candidates
+ if(pending.length){
   const result=spawnSync('python',['daily/translate.py'],{input:JSON.stringify(pending),encoding:'utf8',timeout:600000,env:{...process.env,GITHUB_TOKEN:'',PYTHONUTF8:'1'}})
   if(result.stderr)console.warn(result.stderr.slice(-450))
   if(result.status!==0)throw Error(result.stderr?.slice(-1200)||'번역 실패')
