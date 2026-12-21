@@ -5,6 +5,7 @@ window.Daily=(()=>{
  const escape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const stamp=t=>new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'})
  const repo='https://github.com/jinjinvary/coding-study/actions/workflows/daily.yml'
+ const hosted=location.hostname==="jinjinvary.github.io"
  const local=location.origin==='http://127.0.0.1:5237'
  let db=window.FRONTEND_NEWS, date=now(),cat='전체',state='전체',message='',busy=false,activeDay=now()
  // 통신이 끊겨도 마지막으로 성공한 발행본을 읽는다.
@@ -87,7 +88,7 @@ window.Daily=(()=>{
   }catch{message='연결에 실패해 기존 발행분을 유지합니다. Git 인증이나 네트워크를 확인하세요.'}
   finally{busy=false;status()}
  }
- function check(){if(now()!==activeDay){if(date===activeDay)date=now();activeDay=now();mini();if(document.querySelector('#daily'))render()}if(local)refresh()}
- if(local){setTimeout(check,0);setInterval(check,15*60*1000);window.addEventListener('focus',check)}
+ function check(){if(now()!==activeDay){if(date===activeDay)date=now();activeDay=now();mini();if(document.querySelector('#daily'))render()}if(local||hosted)refresh()}
+ if(local||hosted){setTimeout(check,0);setInterval(check,15*60*1000);window.addEventListener('focus',check)}
  return {mini,render}
 })()

@@ -1,0 +1,42 @@
+name: Publish lessons
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Frontend Daily"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: 정적 교재와 발행된 뉴스만 준비
+        run: |
+          mkdir -p _site/daily
+          cp index.html book.css book.js lessons.js sources.js lab.css mag.* math.html scroll.* _site/
+          cp -R examples gsap preview reactive vanilla vendor _site/
+          cp daily/feed.css daily/feed.js daily/news.json daily/news.js _site/daily/
+          node --check _site/book.js
+          node --check _site/daily/feed.js
+          test -s _site/preview/app.js
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deployment

@@ -1,10 +1,12 @@
 # 모션 노트 · 좌표로 배우는 웹 인터랙션
 
-최신 뉴스와 교재를 함께 보려면 아래 실행기를 사용한다. 이전처럼 index.html을 직접 열어도 기존 학습 과정과 저장된 뉴스를 읽을 수 있다. 공개 배포는 하지 않았다.
+[모바일과 PC에서 교재 열기](https://jinjinvary.github.io/coding-study/) · [Frontend Daily 바로가기](https://jinjinvary.github.io/coding-study/#daily)
+
+설치나 로그인 없이 접속할 수 있다. 진도와 북마크는 기기와 브라우저별로 따로 저장된다. main 푸시와 Frontend Daily 성공 후 pages.yml이 최신 main의 정적 파일을 배포한다. 온라인 화면은 열 때와 창을 다시 활성화할 때, 15분마다 최신 발행본을 확인한다.
 
 ## Frontend Daily · 아침에 여는 방법
 
-Windows에서는 이 폴더의 **Frontend-Daily.cmd**를 두 번 클릭한다. Git과 Node 24가 설치되어 있고 개인 저장소를 읽을 수 있어야 한다. 최초 설치 시에도 열람용 npm 설치는 필요 없다. 다른 환경에서는 저장소 루트에서 npm start 후 [로컬 교재](http://127.0.0.1:5237/#daily)를 연다. 사용이 끝나면 터미널에서 Ctrl+C로 종료할 수 있다.
+Windows에서는 이 폴더의 **Frontend-Daily.cmd**를 두 번 클릭한다. Git과 Node 24가 설치되어 있고 공개 저장소를 읽을 수 있어야 한다. 최초 설치 시에도 열람용 npm 설치는 필요 없다. 다른 환경에서는 저장소 루트에서 npm start 후 [로컬 교재](http://127.0.0.1:5237/#daily)를 연다. 사용이 끝나면 터미널에서 Ctrl+C로 종료할 수 있다.
 
 - 기존 index.html을 직접 열면 디스크에 있는 마지막 발행본을 읽는다. 이 모드에서 새로고침은 디스크만 다시 읽는다. 최신 뉴스를 받으려면 위 실행기를 사용한다. 브라우저는 file 주소와 HTTP 주소의 진도 및 북마크를 별도로 보관한다.
 - 로컬 실행기는 127.0.0.1에만 연결한다. 실행 시, 다시 창을 활성화할 때, 열어 둔 상태에서는 15분마다 Git fetch로 origin/main의 daily/news.json만 읽는다. Git 작업 트리를 변경하거나 원격 코드를 실행하지 않는다. 15초 내의 중복 요청은 캐시를 사용한다. 네트워크 오류 시 기존 발행본을 유지한다. 브라우저 저장 공간이 허용되면 마지막 응답도 저장한다.
@@ -13,7 +15,7 @@ Windows에서는 이 폴더의 **Frontend-Daily.cmd**를 두 번 클릭한다. G
 
 ### 자동 수집과 유지보수
 
-기본 브랜치 main의 .github/workflows/daily.yml에 UTC 매일 22시(다음 날 한국 07시, Asia/Seoul)를 지정했다. 개인 컴퓨터와 무관하게 GitHub 호스팅 Ubuntu에서 실행된다. [예약 실행 안내](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)에 따라 큐 대기나 작업 시간으로 발행이 늦어질 수 있다. GitHub Pages는 공개하지 않았다. GitHub에 로그인하고 저장소 Actions를 활성화해야 하며 main으로 봇 푸시가 허용되어야 한다. 별도 유료 API를 사용하지 않지만 비공개 저장소 Actions 실행 시간과 캐시에는 계정의 한도가 적용된다. 사용량은 GitHub Billing에서 확인한다.
+기본 브랜치 main의 .github/workflows/daily.yml에 UTC 매일 22시(다음 날 한국 07시, Asia/Seoul)를 지정했다. 개인 컴퓨터와 무관하게 GitHub 호스팅 Ubuntu에서 실행된다. [예약 실행 안내](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)에 따라 큐 대기나 작업 시간으로 발행이 늦어질 수 있다. 저장소와 GitHub Pages는 공개 상태다. GitHub에 로그인하고 저장소 Actions를 활성화해야 하며 main으로 봇 푸시가 허용되어야 한다. 별도 유료 API를 사용하지 않지만 Actions 실행 시간과 캐시에는 계정의 한도가 적용된다. 사용량은 GitHub Billing에서 확인한다.
 
 1. daily/sources.json에서 GitHub는 name, repo, category를, RSS/Atom은 name, url, category를 지정한다. HTTPS 및 원문과 피드의 호스트가 일치하는 출처를 사용한다. 필터 카테고리는 daily/feed.js의 목록과 맞춘다.
 2. daily/collect.mjs는 출처를 다섯 개씩 병렬 조회하고 15초 제한, 일반 실패 1회 재시도, 403·429 건너뛰기를 적용한다. draft, prerelease, 광고 문구, 날짜 누락, 미래 게시물, 이전에 실은 URL 또는 정규화 제목을 제외한다. 피드 제공자가 게시일을 바꾼 경우나 제목과 주소가 모두 다른 재전재까지 판별할 수는 없다.
