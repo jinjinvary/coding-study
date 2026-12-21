@@ -38,6 +38,8 @@ jobs:
         if: steps.news.outputs.ready == 'yes'
         with:
           python-version: '3.11'
+          cache: pip
+          cache-dependency-path: daily/translate.py
       - name: 번역 모델 캐시
         if: steps.news.outputs.ready == 'yes'
         uses: actions/cache@v4
@@ -49,7 +51,7 @@ jobs:
         env:
           VERIFY: ${{ inputs.verify }}
         run: |
-          pip install -q https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.19/llama_cpp_python-0.3.19-cp311-cp311-linux_x86_64.whl
+          CMAKE_BUILD_PARALLEL_LEVEL=3 CMAKE_ARGS="-DGGML_NATIVE=ON -DLLAMA_BUILD_EXAMPLES=OFF" pip install -q --no-binary=llama-cpp-python llama-cpp-python==0.3.16
           mkdir -p ~/.cache/daily
           model=~/.cache/daily/model.gguf
           if [ ! -f "$model" ]; then
@@ -70,3 +72,4 @@ jobs:
           git commit -m "Frontend Daily $(TZ=Asia/Seoul date +%F)"
           gh auth setup-git
           git push origin HEAD:main
+

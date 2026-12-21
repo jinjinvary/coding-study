@@ -1,7 +1,7 @@
 // 개인 PC의 Git 인증만 사용한다. 브라우저에는 기사 데이터만 반환한다.
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
-import {execFile} from 'node:child_process'
+import {execFile,spawn} from 'node:child_process'
 import {promisify} from 'node:util'
 import {resolve,extname,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -21,7 +21,7 @@ async function sync(){
  return cache=stdout
 }
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.md':'text/plain','.txt':'text/plain'}
-createServer(async(req,res)=>{
+const server=createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  res.setHeader('Cross-Origin-Resource-Policy','same-origin')
  res.setHeader('X-Content-Type-Options','nosniff')
@@ -41,4 +41,13 @@ createServer(async(req,res)=>{
   const data=await readFile(file)
   res.setHeader('Content-Type',mime[extname(file)]+'; charset=utf-8');res.end(data)
  }catch(e){if(req.url.startsWith('/daily/latest')){console.warn('동기화 실패',e.code);return stop(503)}stop(404)}
-}).listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+port+'/#daily'))
+})
+function openBrowser(){
+ const url='http://127.0.0.1:'+port+'/#daily'
+ console.log(url)
+ if(process.argv.includes('--open')&&process.platform==='win32'){
+  spawn('explorer.exe',[url],{stdio:'ignore',windowsHide:true}).unref()
+ }
+}
+server.on('error',e=>{if(e.code==='EADDRINUSE'&&process.argv.includes('--open'))openBrowser();else throw e})
+server.listen(port,'127.0.0.1',openBrowser)

@@ -7,6 +7,12 @@ window.Daily=(()=>{
  const repo='https://github.com/jinjinvary/coding-study/actions/workflows/daily.yml'
  const local=location.origin==='http://127.0.0.1:5237'
  let db=window.FRONTEND_NEWS, date=now(),cat='전체',state='전체',message='',busy=false,activeDay=now()
+ // 통신이 끊겨도 마지막으로 성공한 발행본을 읽는다.
+ const valid=data=>Array.isArray(data?.items)&&data.items.length>0&&Number.isFinite(Date.parse(data.updated))&&data.items.every(a=>/^https:[/][/]/.test(a.url)&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(a.issue)&&typeof a.published==='string'&&a.ko)
+ if(local)try{
+  const cached=JSON.parse(localStorage.getItem('motion-daily-history'))
+  if(valid(cached)&&Date.parse(cached.updated)>Date.parse(db.updated))db=cached
+ }catch{}
  const getState=(k,a)=>get('daily-'+k+'-'+a.url)==='1'
  const dates=()=>[...new Set([now(),...db.items.map(a=>a.issue)])].sort().reverse()
  const ordered=()=>[...db.items].sort((a,b)=>b.issue.localeCompare(a.issue)||Number(b.important)-Number(a.important)||Date.parse(b.published)-Date.parse(a.published))
@@ -71,7 +77,10 @@ window.Daily=(()=>{
     if(!response.ok)throw Error()
     data=await response.json()
    }
-   if(!Array.isArray(data.items)||!data.items.length||!data.items.every(a=>/^https:\/\//.test(a.url)&&/^\d{4}-\d\d-\d\d$/.test(a.issue)&&a.published&&a.ko))throw Error()
+   if(!valid(data))throw Error()
+   if(local&&Date.parse(data.updated)>=Date.parse(db.updated)){
+    try{localStorage.setItem('motion-daily-history',JSON.stringify(data))}catch{}
+   }
    const changed=Date.parse(data.updated)>Date.parse(db.updated)
    if(changed){db=data;mini();if(document.querySelector('#daily'))render()}
    message=location.protocol==='file:'?'로컬 파일을 다시 읽었습니다. 원격 동기화는 Frontend-Daily.cmd로 실행하세요.':changed?'새 발행분을 불러왔습니다.':manual?'최신 발행분을 확인했습니다.':''
