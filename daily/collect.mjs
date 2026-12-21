@@ -65,7 +65,7 @@ async function load(s,now){
    const url=canonical(a.url)
    if(new URL(url).hostname.replace(/^www[.]/,'')!==new URL(s.url||'https://github.com').hostname.replace(/^www[.]/,''))continue
    const high=/react|typescript|gsap|css|canvas|svg|design|three\.js|font|webgl/i.test(s.name+' '+a.title)
-   rows.push({source:s.name,category,title:a.title,url,published:new Date(date).toISOString(),excerpt:plain(a.desc).slice(0,850),score:(high?6:0)-age+(s.name==='Vite'&&a.title.startsWith('v')?5:0)})
+   rows.push({source:s.name,category,title:a.title,url:a.url,published:new Date(date).toISOString(),excerpt:plain(a.desc).slice(0,850),score:(high?6:0)-age+(s.name==='Vite'&&a.title.startsWith('v')?5:0)})
   }catch{}
  }
  return rows
@@ -74,8 +74,8 @@ export function choose(list,history,limit=8){
  const seen=new Set(history.flatMap(a=>[canonical(a.url),key(a)])),out=[],counts={}
  for(let pass=0;pass<2;pass++)for(const a of [...list].sort((a,b)=>b.score-a.score)){
   if(out.length>=limit)return out
-  if(seen.has(a.url)||seen.has(key(a))||counts[a.source]||(!pass&&out.some(x=>x.category===a.category)))continue
-  out.push(a);counts[a.source]=1;seen.add(a.url);seen.add(key(a))
+  if(seen.has(canonical(a.url))||seen.has(key(a))||counts[a.source]||(!pass&&out.some(x=>x.category===a.category)))continue
+  out.push(a);counts[a.source]=1;seen.add(canonical(a.url));seen.add(key(a))
  }
  return out
 }
