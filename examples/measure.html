@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>포인터와 스크롤 측정 실습 · 모션 노트</title>
+<link rel="stylesheet" href="../book.css">
+<style>
+main.lab{max-width:920px;margin:auto;padding:32px 5% 80px}
+.lab h1{font-size:clamp(30px,5vw,50px);line-height:1.3}
+.lab h2{margin:48px 0 12px;font-size:24px}
+.lab small,.lab strong{color:var(--accent)}
+.lab nav,.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.lab section{padding:20px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.lab pre{background:#152925;color:#dcfae9;border-radius:12px;padding:16px;overflow:auto;font:14px/1.7 monospace;white-space:pre}
+.readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px;margin-top:12px}
+.readings div{padding:10px;background:var(--soft);border-radius:8px;font:14px/1.7 monospace}
+.readings b{display:block;font-size:18px}
+#pad,#surface{background-color:#143e36;background-image:radial-gradient(#ffffff40 1px,transparent 1px);background-size:20px 20px;color:white}
+#pad{height:210px;position:relative;border-radius:12px;cursor:crosshair;overflow:hidden;touch-action:pan-y}
+#pad span{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap}
+#dot{position:absolute;pointer-events:none;width:18px;height:18px;background:#e4ff77;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 6px #e4ff7733}
+#box{height:190px;overflow:auto;border:5px solid #78958a;margin:16px 0}
+#surface{width:1200px;height:420px;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,1fr)}
+#surface span{border:1px solid #ffffff40;padding:14px;font:24px monospace}
+#surface span:last-child{background:#dfff82;color:#143e36;align-content:end;text-align:right}
+.lab p{margin:12px 0}.lab details{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+.lab summary{cursor:pointer;font-weight:bold}
+@media(prefers-color-scheme:dark){html{color-scheme:dark}}
+</style>
+<main class="lab">
+<nav><a href="../index.html#home">← 모션 노트</a><a href="#pointer">01 포인터</a><a href="#scroll">02 크기와 스크롤</a><a href="#motion">03 GSAP</a></nav>
+<h1>어디서부터 몇 px일까?</h1>
+<p>마우스를 따라가는 글자에는 좌표가, 마지막 카드까지 이동하는 애니메이션에는 거리가 필요합니다. 아래에서 직접 움직이며 어떤 값을 읽어야 할지 확인하세요. 단위는 CSS 픽셀입니다.</p>
+<h2 id="pointer">01　포인터의 기준점 찾기</h2>
+<p>격자의 왼쪽 위와 중앙을 차례로 짚어 보세요. 오른쪽으로 갈수록 X가, 아래로 갈수록 Y가 커집니다. 휴대폰에서는 격자를 탭하세요.</p>
+<section>
+<div id="pad"><span>＋ 중앙</span><i id="dot" hidden></i></div>
+<div class="readings" id="coords"></div>
+<p id="equation">격자를 짚으면 좌표 계산식이 나타납니다.</p>
+</section>
+<p><strong>clientX / clientY</strong>　브라우저에서 웹페이지가 보이는 영역인 뷰포트의 왼쪽 위가 (0, 0)입니다. <code>getBoundingClientRect()</code>로 얻는 요소의 left, top도 같은 기준을 씁니다.</p>
+<p><strong>pageX / pageY</strong>　문서의 왼쪽 위가 원점입니다. 페이지를 300px 내린 뒤 화면 위에서 80px 지점을 짚으면 clientY는 80, pageY는 380입니다. 페이지를 조금 내린 뒤 같은 격자 지점을 다시 짚어 비교하세요.</p>
+<p><strong>offsetX / offsetY</strong>　이벤트가 발생한 대상의 패딩 바깥쪽 모서리가 기준입니다. 자식 요소 위로 이동하면 기준이 바뀔 수 있습니다. 부모를 기준으로 고정하려면 아래처럼 계산하세요.</p>
+<pre>pad.addEventListener('pointermove', e =&gt; {
+  const r = e.currentTarget.getBoundingClientRect()
+  const x = e.clientX - r.left
+  const y = e.clientY - r.top
+  const dx = x - r.width / 2  // 중앙 왼쪽은 음수
+  const dy = y - r.height / 2 // 중앙 아래는 양수
+})</pre>
+<p>이 격자에는 테두리와 확대 효과가 없습니다. 테두리가 있는 스크롤 박스에서 콘텐츠 안의 X를 구하려면 <code>x - box.clientLeft + box.scrollLeft</code>로 보정합니다.</p>
+<h2 id="scroll">02　보이는 크기와 전체 크기 구분하기</h2>
+<p>박스를 스크롤하거나 끝으로 이동해 보세요. 그런 다음 폭을 줄여서 어떤 값이 달라지는지 확인하세요.</p>
+<section>
+<div class="controls"><label>박스 폭 <input id="width" type="range" min="50" max="100" value="100"></label><button id="reset">처음</button><button id="finish">오른쪽 아래 끝</button></div>
+<div id="box" tabindex="0" role="region" aria-label="가로 세로 스크롤 연습"><div id="surface"></div></div>
+<div class="readings" id="sizes"></div>
+<p id="calc"></p>
+</section>
+<p><strong>clientWidth / clientHeight</strong>　박스 안에서 보이는 너비와 높이입니다. 패딩을 포함하고 테두리와 공간을 차지하는 스크롤바는 제외합니다.</p>
+<p><strong>scrollWidth / scrollHeight</strong>　가려진 부분까지 포함한 콘텐츠 전체 크기입니다. 패딩을 포함합니다. 박스 폭을 바꿔도 위 예제의 콘텐츠는 1200 × 420으로 유지됩니다.</p>
+<p><strong>offsetWidth / offsetHeight</strong>　테두리와 공간을 차지하는 스크롤바까지 포함한 레이아웃 크기입니다. 마진은 제외합니다. 위 박스의 테두리는 양쪽에 5px씩 있습니다.</p>
+<p><strong>getBoundingClientRect().width / height</strong>　화면에 그려진 테두리 박스를 감싸는 직사각형의 크기입니다. 폭 200px인 박스에 scale(1.5)를 적용하면 offsetWidth는 200, rect.width는 300입니다.</p>
+<p><strong>scrollLeft / scrollTop</strong>　요소 내부에서 현재 가로와 세로로 얼마나 스크롤했는지 나타냅니다. 문서 전체의 위치는 <code>window.scrollX / scrollY</code>, 뷰포트 크기는 <code>window.innerWidth / innerHeight</code>로 읽습니다.</p>
+<pre>// 위에서 아래로 스크롤하는 일반적인 박스
+const maxY = box.scrollHeight - box.clientHeight
+const ratio = maxY &gt; 0 ? box.scrollTop / maxY : 0
+const progress = Math.min(1, Math.max(0, ratio))
+const atEnd = Math.abs(maxY - box.scrollTop) &lt;= 1</pre>
+<p>스크롤할 공간이 없으면 분모가 0이므로 별도로 처리합니다. scrollTop에는 소수점이 생길 수 있어 끝에 도달했는지 확인할 때 1px의 오차를 허용합니다.</p>
+<h2 id="motion">03　GSAP에 적용하기</h2>
+<h3>카드 15개 중 마지막 두 개가 잘린다면?</h3>
+<p>창(view)과 트랙(track)의 왼쪽을 맞추고 트랙 너비를 창의 100%로 설정하세요. 창에서만 넘치는 부분을 가립니다. 카드가 줄어들지 않게 <code>flex-shrink: 0</code>도 확인하세요.</p>
+<pre>const distance = () =&gt; Math.max(0,
+  track.scrollWidth - view.clientWidth
+)
+gsap.to(track, {
+  x: () =&gt; -distance(),
+  ease: 'none',
+  scrollTrigger: {
+    trigger: section, pin: true, scrub: true,
+    start: 'top top',
+    end: () =&gt; '+=' + distance(),
+    invalidateOnRefresh: true
+  }
+})</pre>
+<p>전체 폭 1980px에서 이미 보이는 1200px을 빼면 780px입니다. x는 왼쪽으로 움직일 거리이고 end는 그 동작에 쓸 세로 스크롤 구간입니다. end만 두 배로 늘리면 같은 거리를 절반 속도로 이동합니다. 함수로 넘기면 화면 크기가 바뀌어 ScrollTrigger가 새로 측정할 때 다시 계산할 수 있습니다.</p>
+<h3>배경은 빠르게, 글자는 천천히</h3>
+<p>높이 800px인 마지막 섹션에 1200px 이미지를 넣고 위쪽을 맞추면 남는 400px만큼 올려야 하단이 맞습니다. 섹션이 800px 올라오는 동안 글자는 섹션 안에서 160px 내려오게 하면 화면에서는 640px만 올라옵니다.</p>
+<pre>const tl = gsap.timeline({
+  defaults: { ease: 'none', duration: 1 },
+  scrollTrigger: {
+    trigger: section, start: 'top bottom',
+    end: 'bottom bottom', scrub: true,
+    invalidateOnRefresh: true
+  }
+})
+tl.to(img, {
+  y: () =&gt; view.clientHeight - img.offsetHeight
+}).fromTo(text,
+  { y: () =&gt; -view.clientHeight * 0.2 },
+  { y: 0 }, 0
+)</pre>
+<p>섹션이 뷰포트 높이와 같을 때 <code>top top</code>과 <code>bottom bottom</code>은 같은 지점입니다. 위 예제는 섹션이 화면 하단에 들어올 때부터 시작해 한 화면만큼 움직일 거리를 확보합니다.</p>
+<h2>기억나는지 확인하기</h2>
+<details><summary>박스 왼쪽이 120px, 너비가 400px이고 clientX가 300이면 중앙에서 얼마나 떨어졌을까요?</summary>300 − 120 − 200 = −20px. 중앙보다 왼쪽으로 20px입니다.</details>
+<details><summary>scrollHeight 1500, clientHeight 500, scrollTop 750이면 몇 %일까요?</summary>750 ÷ (1500 − 500) = 0.75. 전체 이동 거리의 75%입니다.</details>
+<nav><a href="../index.html#2">포인터 실습 →</a><a href="../index.html#3">가로 스크롤 실습 →</a><a href="#pointer">위로 ↑</a></nav>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const pad = byId('pad'), box = byId('box'), dot = byId('dot')
+function meter(id, labels) {
+  const cells = labels.map(label => {
+    const card = document.createElement('div')
+    const value = document.createElement('b')
+    value.textContent = '—'
+    card.append(label, value)
+    byId(id).append(card)
+    return value
+  })
+  return values => values.forEach((v,i) => cells[i].textContent = v)
+}
+const point = meter('coords',['clientX / Y','pageX / Y','격자 안 X / Y','중앙 기준 X / Y'])
+const pair = (x,y) => Math.round(x)+' / '+Math.round(y)
+function locate(e) {
+  const r = pad.getBoundingClientRect()
+  const x = e.clientX-r.left, y = e.clientY-r.top
+  dot.hidden = false
+  dot.style.left = x+'px'
+  dot.style.top = y+'px'
+  point([pair(e.clientX,e.clientY),pair(e.pageX,e.pageY),pair(x,y),pair(x-r.width/2,y-r.height/2)])
+  byId('equation').textContent = '격자 안 X ≈ '+Math.round(e.clientX)+' − '+Math.round(r.left)+' ≈ '+Math.round(x)+'px　·　페이지 스크롤 Y = '+Math.round(window.scrollY)+'px'
+}
+pad.onpointermove = pad.onpointerdown = locate
+for(let i=1;i<=12;i++){
+  const tile = document.createElement('span')
+  tile.textContent = String(i).padStart(2,'0')
+  byId('surface').append(tile)
+}
+const keys = ['clientWidth','clientHeight','scrollWidth','scrollHeight','offsetWidth','offsetHeight','scrollLeft','scrollTop']
+const sizes = meter('sizes',keys)
+function measure(){
+  sizes(keys.map(k=>Math.round(box[k])))
+  const x = box.scrollWidth-box.clientWidth, y = box.scrollHeight-box.clientHeight
+  const percent = (v,max) => max ? Math.round(100*Math.min(1,Math.max(0,v/max))) : 0
+  byId('calc').textContent = '가로 한도 '+box.scrollWidth+' − '+box.clientWidth+' = '+x+'px ('+percent(box.scrollLeft,x)+'%) · 세로 한도 '+box.scrollHeight+' − '+box.clientHeight+' = '+y+'px ('+percent(box.scrollTop,y)+'%)'
+}
+byId('width').oninput = e => box.style.width = e.target.value+'%'
+byId('reset').onclick = () => box.scrollTo(0,0)
+byId('finish').onclick = () => box.scrollTo(box.scrollWidth,box.scrollHeight)
+box.onscroll = measure
+new ResizeObserver(measure).observe(box)
+measure()
+</script>
+</html>
